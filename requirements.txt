@@ -1,7 +1,6 @@
 numpy
 trimesh
 manifold3d
-shapely
+shapely>=2.0
 networkx
 scipy
-rtree
