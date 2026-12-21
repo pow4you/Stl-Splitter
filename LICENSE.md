@@ -29,7 +29,7 @@ the model files, not the underlying character design.
 
 MIT License
 
-Copyright (c) 2026 <your name>
+Copyright (c) 2026 Lea Zeilinger
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
 associated documentation files (the "Software"), to deal in the Software without restriction,

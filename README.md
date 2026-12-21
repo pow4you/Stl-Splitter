@@ -85,7 +85,7 @@ Requires Python 3.9+.
 
 - Original horn design: **MST3P**, <https://www.thingiverse.com/thing:2551720>,
   licensed under **Creative Commons Attribution (CC BY)**.
-- Remix (split, sockets, pegs): <your name / link here>, also CC BY 4.0.
+- Remix (split, sockets, pegs): Lea Zeilinger, also CC BY 4.0.
 - Scripts: MIT.
 
 Details in [LICENSE.md](LICENSE.md).
