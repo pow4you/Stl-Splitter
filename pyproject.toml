@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stlsplit"
+version = "1.2.0"
+description = "Split an STL into flat-lying halves with auto-placed square alignment pegs."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy",
+    "trimesh",
+    "networkx",
+    "manifold3d",
+    "shapely>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+stlsplit = "stlsplit.cli:main"
