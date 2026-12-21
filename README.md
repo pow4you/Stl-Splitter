@@ -2,46 +2,13 @@
 
 Splits an STL into **two halves that lie flat on the print bed** and automatically places
 **square pegs (separate parts) and sockets (in the cut faces)** so the halves can be glued
-together accurately. Built for round / ball-like models, but works on any closed shape.
+together. Built for round / ball-like models, but works on any closed shape.
 
 ## Install
 
+```bash
+pip install -e ".[dev]"
 ```
-pip install -r requirements.txt     # Python 3.9+
-```
-
-## Use
-
-```
-python stlsplit.py ball.stl
-python stlsplit.py ball.stl --fit-mm 120 --tol 0.15      # resize first, tighter fit
-python stlsplit.py head.stl --axis y --offset 5          # cut 5 mm off-centre, perpendicular to y
-python stlsplit.py ball.stl --peg 8 --max-pegs 6         # fewer, bigger pegs
-```
-
-Output goes to `<name>_split/`:
-
-| File | What |
-|---|---|
-| `<name>_half1.stl`, `<name>_half2.stl` | the halves, cut face down at z=0, centred on the bed |
-| `<name>_pegs.stl` | all pegs lying flat in rows, print once (PETG or similar recommended) |
-| `<name>_report.json` | axis, cut position, and every peg's position, size, socket size and depth |
-
-## Options
-
-| Option | Default | Meaning |
-|---|---|---|
-| `--axis auto/x/y/z` | auto | cut plane is perpendicular to this axis (auto = largest cut face) |
-| `--offset MM` | 0 | cut position from the bounding-box centre |
-| `--scale F`, `--fit-mm MM` | 1 | resize first (the file is assumed to be in mm) |
-| `--peg MM` | 6 | largest peg width; 83 %, 67 % and 50 % sizes fill thinner areas (minimum 2 mm) |
-| `--tol MM` | 0.15 | clearance per side, socket = peg + 2 x tol |
-| `--wall MM` | 1.6 | minimum material around every socket and under its floor |
-| `--depth-ratio` | 1.15 | socket depth = ratio x peg width |
-| `--max-pegs N` | 10 | total peg limit |
-| `--spacing MM` | 3 x peg | minimum distance between big pegs |
-| `--no-pegs` | | only split |
-| `--bed MM` | 256 | only used for a "half is bigger than your bed" warning |
 
 ## How it works
 
@@ -56,16 +23,48 @@ Output goes to `<name>_split/`:
 5. Sockets are cut and the pegs are exported (length = 2 x socket depth - 0.5 mm, so they never
    bottom out, with chamfered ends).
 
-## Limits
+## CLI Usage
 
-- **Thin shells** (hollow balls with a wall under about 6-7 mm) have no room for pegs. The tool says
-  so instead of placing bad ones. Try `--wall 0.8` and a smaller `--peg`, or use another joint such
-  as a lip or magnets.
-- Meshes that can't be turned into a closed solid are rejected with a message; fix them in
-  Blender or Meshmixer first.
-- Only a single flat cut. No multi-part splits for beds smaller than the half (it warns).
-- Pegs are square and axis-aligned with the cut face's main direction. Press-fit tuning is up to you:
-  start with `--tol 0.15` and change it for your printer.
+```bash
+stlsplit model.stl
+stlsplit ball.stl --fit-mm 120 --tol 0.15
+stlsplit model.stl --axis x --offset 5 -o out_dir
+```
+
+Outputs (defaulting to `<name>_split/` next to the input file):
+- `<name>_half1.stl`, `<name>_half2.stl` — cut face down, independently centered on the bed (`z = 0`)
+- `<name>_pegs.stl` — all chamfered pegs laid flat in rows
+- `<name>_report.json` — summary of cut axis, face area, pegs, and extents
+
+### Coordinate frame in `<name>_report.json`
+
+Peg `x`, `y`, and `angle_deg` values are in the **cut-face frame of `half1`** (after rotating the selected cut axis to `+Z` and shifting the cut plane to `z = 0`, *before* each half is independently re-centered on the print bed). In `half2`'s un-centered local frame, sockets are mirrored across the X-axis (`y -> -y`, `angle_deg -> -angle_deg`) because `half2` is flipped 180° about X to lie cut-face down.
+
+### Scaling
+
+`--scale` and `--fit-mm` are mutually exclusive; pass one or the other.
+
+### Cavity repair note
+
+When repairing a broken multi-shell mesh, `stlsplit` preserves nested hollow cavities using even-odd containment (depth 0 added, depth 1 subtracted, depth 2 added, etc.). Coincident duplicate shells are deduplicated first, and overlapping non-nested shells are unioned.
+
+## Python API
+
+```python
+from pathlib import Path
+from stlsplit import SplitConfig, SplitPipeline
+
+config = SplitConfig(input_path=Path("model.stl"), fit_mm=120.0, tolerance=0.15)
+result = SplitPipeline(config).run()
+# result.top_half and result.bottom_half already have peg sockets carved.
+```
+
+## Tests
+
+```bash
+pytest
+```
+
 
 ## License
 
